@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#090711">
+    <title>The Garage of Us — a world for two</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #090711;
+            --pink: #ff6caa;
+            --lilac: #b69cff;
+            --cream: #fff1e8;
+            --muted: #a69caf;
+            --glass: rgba(255, 255, 255, .075)
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--cream);
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden
+        }
+
+        body:before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            opacity: .16;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E")
+        }
+
+        .mono {
+            font: 11px 'DM Mono';
+            letter-spacing: .18em;
+            color: #d5b9dc
+        }
+
+        .pink {
+            color: var(--pink)
+        }
+
+        .serif {
+            font: italic 600 clamp(2.8rem, 7vw, 6.5rem) 'Playfair Display';
+            line-height: .98
+        }
+
+        .btn {
+            border: 1px solid #ffffff35;
+            border-radius: 99px;
+            padding: 15px 23px;
+            color: white;
+            background: #ffffff10;
+            cursor: pointer;
+            font-weight: 700;
+            transition: .3s;
+            display: inline-flex;
+            gap: 10px;
+            align-items: center
+        }
+
+        .btn:hover {
+            transform: translateY(-4px);
+            background: #ff6caa25;
+            border-color: var(--pink);
+            box-shadow: 0 12px 35px #ff6caa25
+        }
+
+        .btn.hot {
+            background: linear-gradient(100deg, #ff6caa, #a88bff);
+            color: #180b20;
+            border: 0
+        }
+
+        .screen {
+            min-height: 100svh;
+            position: relative;
+            overflow: hidden
+        }
+
+        .intro {
+            display: grid;
+            place-items: center;
+            text-align: center;
+            background: radial-gradient(ellipse at 50% 65%, #63305b 0, #1d122d 34%, #090711 72%)
+        }
+
+        .stars,
+        .stars:before,
+        .stars:after {
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(2px 2px at 20% 30%, #fff 50%, transparent 60%), radial-gradient(1px 1px at 70% 20%, #ffc3e1 50%, transparent 60%), radial-gradient(2px 2px at 85% 65%, #fff 50%, transparent 60%), radial-gradient(1px 1px at 38% 78%, #fff 50%, transparent 60%);
+            background-size: 330px 280px;
+            animation: starMove 28s linear infinite
+        }
+
+        .stars:before,
+        .stars:after {
+            content: '';
+            opacity: .4;
+            transform: translateY(-100px);
+            animation: starMove 40s linear infinite reverse
+        }
+
+        .intro-inner {
+            position: relative;
+            z-index: 2;
+            padding: 30px 20px;
+            max-width: 900px
+        }
+
+        .intro-kicker {
+            font: 11px 'DM Mono';
+            letter-spacing: .3em;
+            color: #e5b6d9
+        }
+
+        .intro h1 {
+            font-size: clamp(3.6rem, 10vw, 9rem);
+            line-height: .82;
+            letter-spacing: -.08em;
+            margin: 30px 0 18px
+        }
+
+        .intro h1 span {
+            display: block;
+            font: italic 600 clamp(3rem, 9vw, 8rem) 'Playfair Display';
+            letter-spacing: -.05em;
+            color: var(--pink);
+            text-shadow: 0 0 45px #ff6caa80
+        }
+
+        .intro-sub {
+            color: #d3c4d6;
+            max-width: 530px;
+            margin: 25px auto 32px;
+            line-height: 1.8
+        }
+
+        .portal {
+            width: min(650px, 85vw);
+            height: 170px;
+            margin: 15px auto 30px;
+            position: relative;
+            perspective: 500px
+        }
+
+        .portal-ring {
+            position: absolute;
+            inset: 15px 15%;
+            border: 2px solid #ff9ecb88;
+            border-radius: 50%;
+            transform: rotateX(65deg);
+            box-shadow: 0 0 25px #ff6caa70, inset 0 0 30px #a88bff55;
+            animation: ring 4s ease-in-out infinite
+        }
+
+        .portal-ring:nth-child(2) {
+            inset: 0 22%;
+            animation-delay: -1s;
+            border-color: #b69cff88
+        }
+
+        .portal-car {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            width: min(390px, 75vw);
+            height: 145px;
+            display: grid;
+            place-items: center;
+            transform: translateX(-50%);
+            filter: drop-shadow(0 15px 25px #ff6caa70);
+            animation: floatCar 3s ease-in-out infinite
+        }
+
+        .portal-car img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block
+        }
+
+        .intro-hint {
+            font: 10px 'DM Mono';
+            letter-spacing: .2em;
+            color: #c5a9c8;
+            animation: blink 1.8s infinite
+        }
+
+        @keyframes starMove {
+            to {
+                background-position: 0 500px
+            }
+        }
+
+        @keyframes ring {
+            50% {
+                transform: rotateX(65deg) scale(1.1);
+                opacity: .6
+            }
+        }
+
+        @keyframes floatCar {
+            50% {
+                transform: translate(-50%, -13px) rotate(-2deg)
+            }
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: .35
+            }
+        }
+
+        #world {
+            display: none
+        }
+
+        .top {
+            position: fixed;
+            z-index: 20;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 17px 5vw;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(#090711e8, transparent)
+        }
+
+        .brand {
+            font-weight: 900;
+            letter-spacing: .12em;
+            font-size: 12px
+        }
+
+        .top nav {
+            display: flex;
+            gap: 23px
+        }
+
+        .top nav a {
+            color: #d9cbdc;
+            text-decoration: none;
+            font: 10px 'DM Mono';
+            letter-spacing: .1em
+        }
+
+        .top nav a:hover {
+            color: var(--pink)
+        }
+
+        .sound {
+            background: none;
+            border: 1px solid #ffffff30;
+            color: white;
+            border-radius: 50%;
+            width: 39px;
+            height: 39px;
+            cursor: pointer
+        }
+
+        .world-hero {
+            display: grid;
+            align-items: center;
+            min-height: 100svh;
+            padding: 120px 8vw 70px;
+            background: radial-gradient(ellipse at 75% 60%, #6d2d61 0, #28162f 32%, #090711 72%)
+        }
+
+        .world-copy {
+            position: relative;
+            z-index: 3;
+            max-width: 600px
+        }
+
+        .world-copy h2 {
+            font-size: clamp(3.2rem, 7vw, 7rem);
+            line-height: .9;
+            letter-spacing: -.07em;
+            margin: 22px 0
+        }
+
+        .world-copy h2 em {
+            font: italic 600 1em 'Playfair Display';
+            color: var(--pink)
+        }
+
+        .world-copy p {
+            color: #cbbdce;
+            line-height: 1.8;
+            max-width: 440px
+        }
+
+        .mustang-scene {
+            position: absolute;
+            right: -3%;
+            bottom: 9%;
+            width: 65%;
+            height: 55%;
+            display: grid;
+            place-items: center;
+            perspective: 900px
+        }
+
+        .moon {
+            position: absolute;
+            width: min(34vw, 360px);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #ffe4ee, #e8a6cf 28%, #855b9b 65%, #32203e);
+            box-shadow: 0 0 100px #ff9bce55;
+            right: 22%;
+            top: -7%;
+            opacity: .75
+        }
+
+        .road {
+            position: absolute;
+            bottom: 0;
+            left: -10%;
+            width: 120%;
+            height: 48%;
+            background: linear-gradient(175deg, #241b2c, #08070d);
+            clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%)
+        }
+
+        .road:after {
+            content: '';
+            position: absolute;
+            left: 49%;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: repeating-linear-gradient(#f5b5d7 0 24px, transparent 24px 45px);
+            opacity: .65;
+            transform: perspective(150px) rotateX(25deg)
+        }
+
+        .mustang {
+            position: absolute;
+            z-index: 2;
+            right: 3%;
+            bottom: 13%;
+            width: min(780px, 75vw);
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 25px 25px #000b);
+            transform: rotateY(-8deg);
+            animation: carBob 5s ease-in-out infinite
+        }
+
+        .headlight {
+            position: absolute;
+            z-index: 1;
+            right: 17%;
+            bottom: 27%;
+            width: 35%;
+            height: 30%;
+            background: linear-gradient(90deg, transparent, #ffe2b344, transparent);
+            filter: blur(25px);
+            transform: rotate(-10deg)
+        }
+
+        @keyframes carBob {
+            50% {
+                transform: translateY(-10px) rotateY(-13deg)
+            }
+        }
+
+        .world-section {
+            padding: 110px 8vw;
+            position: relative
+        }
+
+        .section-label {
+            font: 10px 'DM Mono';
+            letter-spacing: .22em;
+            color: var(--pink)
+        }
+
+        .section-title {
+            font-size: clamp(2.7rem, 6vw, 5.5rem);
+            letter-spacing: -.06em;
+            line-height: .95;
+            margin: 17px 0 20px
+        }
+
+        .section-title em {
+            font: italic 600 1em 'Playfair Display';
+            color: #c2a5ff
+        }
+
+        .section-lead {
+            color: var(--muted);
+            max-width: 520px;
+            line-height: 1.8
+        }
+
+        .portal-map {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px;
+            margin-top: 55px
+        }
+
+        .world-card {
+            min-height: 230px;
+            text-align: left;
+            border: 1px solid #ffffff1c;
+            border-radius: 22px;
+            padding: 26px;
+            background: linear-gradient(145deg, #ffffff12, #ffffff04);
+            color: white;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: .4s
+        }
+
+        .world-card:before {
+            content: '';
+            position: absolute;
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: #ff6caa22;
+            filter: blur(25px);
+            right: -60px;
+            bottom: -80px;
+            transition: .5s
+        }
+
+        .world-card:hover {
+            transform: translateY(-9px) rotateX(3deg);
+            border-color: #ff85bb88;
+            box-shadow: 0 25px 60px #0007
+        }
+
+        .world-card:hover:before {
+            transform: scale(1.7)
+        }
+
+        .world-card .emoji {
+            font-size: 42px;
+            display: block;
+            margin-bottom: 27px;
+            filter: drop-shadow(0 6px 15px #ff6caa55)
+        }
+
+        .world-card small {
+            font: 10px 'DM Mono';
+            color: #d7a7cc;
+            letter-spacing: .16em
+        }
+
+        .world-card h3 {
+            font-size: 24px;
+            margin: 8px 0
+        }
+
+        .world-card p {
+            font-size: 13px;
+            color: #bcb0c5;
+            line-height: 1.6;
+            max-width: 270px
+        }
+
+        .adventure {
+            display: none;
+            min-height: 65vh;
+            padding: 120px 8vw 80px;
+            background: radial-gradient(ellipse at 80% 30%, #472448, #100c1b 60%)
+        }
+
+        .adventure.active {
+            display: block;
+            animation: sceneIn .8s both
+        }
+
+        @keyframes sceneIn {
+            from {
+                opacity: 0;
+                transform: scale(.96) translateY(20px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .back {
+            margin-bottom: 30px
+        }
+
+        /* Memory gallery: fixed card frame + absolutely positioned photo.
+           This prevents the image's natural dimensions from changing the card layout. */
+        .memory-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 35px;
+            align-items: stretch;
+        }
+
+        .memory {
+            position: relative;
+            isolation: isolate;
+            height: 360px;
+            min-width: 0;
+            padding: 0;
+            border-radius: 20px;
+            border: 1px solid #ffffff30;
+            background: linear-gradient(145deg, #51314c, #21162d);
+            display: flex;
+            align-items: flex-end;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform .4s ease, border-color .4s ease, box-shadow .4s ease;
+        }
+
+        .memory > img.memory-image {
+            position: absolute;
+            inset: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+            min-width: 0;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+            object-fit: cover;
+            object-position: center;
+            z-index: -2;
+            transform: scale(1);
+            transition: transform .75s cubic-bezier(.2,.7,.2,1);
+        }
+
+        .memory::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: linear-gradient(to top,
+                rgba(9, 7, 17, .96) 0%,
+                rgba(9, 7, 17, .68) 34%,
+                rgba(9, 7, 17, .08) 78%,
+                transparent 100%);
+        }
+
+        .memory:before {
+            content: '♥';
+            position: absolute;
+            z-index: 0;
+            top: 14px;
+            right: 22px;
+            font-size: 70px;
+            color: #ffffff30;
+            transform: rotate(18deg);
+            pointer-events: none;
+        }
+
+        .memory > div {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            padding: 22px 24px;
+        }
+
+        .memory h3 {
+            position: relative;
+            margin: 0 0 10px;
+            font: italic 25px 'Playfair Display';
+        }
+
+        .memory p {
+            position: relative;
+            margin: 0;
+            color: #f0ddea;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .memory:hover {
+            transform: translateY(-7px) rotate(-.5deg);
+            border-color: #ff8cbd99;
+            box-shadow: 0 18px 45px #0008, 0 0 25px #ff6caa20;
+        }
+
+        .memory:hover > img.memory-image {
+            transform: scale(1.07);
+        }
+
+        .quizbox,
+        .letterbox {
+            max-width: 720px;
+            padding: 35px;
+            border: 1px solid #ffffff24;
+            border-radius: 24px;
+            background: #ffffff0a;
+            margin-top: 35px
+        }
+
+        .answers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 25px
+        }
+
+        .answer {
+            padding: 17px;
+            border-radius: 13px;
+            border: 1px solid #ffffff25;
+            background: #ffffff08;
+            color: white;
+            text-align: left;
+            cursor: pointer
+        }
+
+        .answer:hover {
+            border-color: var(--pink);
+            background: #ff6caa20
+        }
+
+        .feedback {
+            min-height: 35px;
+            color: var(--pink);
+            margin-top: 18px
+        }
+
+        .missions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 35px
+        }
+
+        .mission {
+            padding: 25px;
+            border-radius: 18px;
+            background: #ffffff0a;
+            border: 1px solid #ffffff20
+        }
+
+        .mission button {
+            margin-top: 15px
+        }
+
+        .timeline {
+            margin-top: 40px;
+            border-left: 1px solid #ff8cbd77;
+            padding-left: 30px;
+            max-width: 700px
+        }
+
+        .moment {
+            padding: 0 0 35px;
+            position: relative
+        }
+
+        .moment:before {
+            content: '♥';
+            position: absolute;
+            left: -39px;
+            color: var(--pink)
+        }
+
+        .moment h3 {
+            margin: 0 0 7px
+        }
+
+        .moment p {
+            color: var(--muted);
+            margin: 0
+        }
+
+        .bucket {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 30px;
+            max-width: 750px
+        }
+
+        .bucket label {
+            padding: 16px;
+            background: #ffffff0b;
+            border: 1px solid #ffffff20;
+            border-radius: 13px;
+            cursor: pointer
+        }
+
+        .bucket input {
+            accent-color: #ff6caa;
+            margin-right: 10px
+        }
+
+        .race-shell {
+            max-width: 900px;
+            margin-top: 35px;
+            border: 1px solid #ffffff25;
+            border-radius: 24px;
+            padding: 20px;
+            background: linear-gradient(#20152b, #090711)
+        }
+
+        #raceCanvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 14px;
+            background: #16121f;
+            touch-action: pan-y
+        }
+
+        .race-ui {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px
+        }
+
+        .race-ui p {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .love-note {
+            max-width: 760px;
+            margin-top: 40px;
+            padding: 45px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #ff6caa22, #9f82ff22);
+            border: 1px solid #ff9dce55;
+            line-height: 1.9;
+            font: italic 22px 'Playfair Display'
+        }
+
+        .endcap {
+            text-align: center;
+            padding: 130px 20px;
+            background: radial-gradient(ellipse at 50% 100%, #67345e, #090711 65%)
+        }
+
+        .endcap .serif {
+            margin: 25px 0
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #7e7386;
+            font: 10px 'DM Mono';
+            letter-spacing: .15em
+        }
+
+        .heart-float {
+            position: fixed;
+            pointer-events: none;
+            z-index: 30;
+            animation: heartUp 1.2s ease-out forwards
+        }
+
+        @keyframes heartUp {
+            to {
+                transform: translateY(-120px) rotate(25deg) scale(1.5);
+                opacity: 0
+            }
+        }
+
+        .toast {
+            position: fixed;
+            z-index: 50;
+            bottom: 25px;
+            left: 50%;
+            transform: translate(-50%, 20px);
+            opacity: 0;
+            background: #25152c;
+            border: 1px solid #ff8cbd77;
+            border-radius: 99px;
+            padding: 13px 20px;
+            transition: .3s
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0)
+        }
+
+        @media(max-width:800px) {
+            .top nav {
+                display: none
+            }
+
+            .mustang-scene {
+                width: 100%;
+                opacity: .72;
+                right: -20%;
+                bottom: 0
+            }
+
+            .mustang {
+                width: 100%;
+                right: -2%;
+                bottom: 10%
+            }
+
+            .portal-car {
+                width: min(330px, 82vw);
+                height: 125px
+            }
+
+            .world-copy {
+                padding-bottom: 180px
+            }
+
+            .portal-map,
+            .memory-row,
+            .missions {
+                grid-template-columns: 1fr
+            }
+
+            .memory {
+                height: min(78vw, 390px);
+                min-height: 280px;
+            }
+
+            .world-card {
+                min-height: 190px
+            }
+
+            .world-section {
+                padding: 85px 7vw
+            }
+
+            .adventure {
+                padding: 100px 7vw 65px
+            }
+
+            .bucket {
+                grid-template-columns: 1fr
+            }
+
+            .intro h1 {
+                font-size: 18vw
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <section class="screen intro" id="intro">
+        <div class="stars"></div>
+        <div class="intro-inner">
+            <div class="intro-kicker">✦ A SECRET UNIVERSE · BUILT FOR TWO ✦</div>
+            <h1>THE GARAGE<br><span>OF US.</span></h1>
+            <p class="intro-sub">Warning: entering this world may cause uncontrollable smiling, dramatic eye-rolls,
+                butterflies and an unreasonable amount of love.</p>
+            <div class="portal">
+                <div class="portal-ring"></div>
+                <div class="portal-ring"></div>
+                <div class="portal-car"><img src="assets/black-vintage-mustang.png" alt="Black vintage Mustang" /></div>
+            </div><button class="btn hot" id="enter">Start our little adventure <span>↗</span></button>
+            <p class="intro-hint">BEST EXPERIENCED WITH SOUND ON · NO BORING PEOPLE ALLOWED</p>
+        </div>
+    </section>
+    <div id="world">
+        <header class="top">
+            <div class="brand">♥ THE GARAGE <span class="pink">OF US</span></div>
+            <nav><a href="#map">WORLDS</a><a href="#end">SECRET ENDING</a></nav><button class="sound" id="sound"
+                title="Toggle sound">♫</button>
+        </header>
+        <section class="screen world-hero">
+            <div class="world-copy">
+                <div class="mono">WELCOME, MY FAVOURITE HUMAN · PLAYER 02</div>
+                <h2>Life's a ride.<br><em>You're my plot twist.</em></h2>
+                <p>One vintage Mustang. Two slightly chaotic humans. Infinite side quests. This universe has been
+                    designed around one very important fact: you're ridiculously loved.</p><button class="btn hot"
+                    onclick="document.querySelector('#map').scrollIntoView({behavior:'smooth'})">Explore our universe
+                    ↓</button>
+            </div>
+            <div class="mustang-scene">
+                <div class="moon"></div>
+                <div class="road"></div>
+                <div class="headlight"></div><img class="mustang" src="assets/black-vintage-mustang.png"
+                    alt="Black vintage Mustang" />
+            </div>
+        </section>
+        <section class="world-section" id="map">
+            <div class="section-label">CHOOSE YOUR PORTAL · 01—06</div>
+            <h2 class="section-title">Six little worlds.<br><em>One big us.</em></h2>
+            <p class="section-lead">Every portal leads somewhere different. Some are cute. Some are chaotic. One might
+                expose your questionable boyfriend skills.</p>
+            <div class="portal-map">
+                <button class="world-card" data-open="memories"><span class="emoji">📸</span><small>WORLD 01 · TIME
+                        MACHINE</small>
+                    <h3>The memory dimension</h3>
+                    <p>Enter old moments. Warning: nostalgia levels may become dangerously high.</p>
+                </button>
+                <button class="world-card" data-open="quiz"><span class="emoji">🧠</span><small>WORLD 02 · EXAM
+                        HALL</small>
+                    <h3>Do you even know me?</h3>
+                    <p>A highly scientific test. Conducted by a girlfriend. Absolutely no bias.</p>
+                </button>
+                <button class="world-card" data-open="missions"><span class="emoji">🕵️</span><small>WORLD 03 ·
+                        CLASSIFIED</small>
+                    <h3>Secret love missions</h3>
+                    <p>Covert operations. Suspiciously adorable objectives. No refunds.</p>
+                </button>
+                <button class="world-card" data-open="timeline"><span class="emoji">🌌</span><small>WORLD 04 · STAR
+                        MAP</small>
+                    <h3>Our constellation</h3>
+                    <p>Little moments that somehow became my favourite universe.</p>
+                </button>
+                <button class="world-card" data-open="future"><span class="emoji">🪐</span><small>WORLD 05 ·
+                        FUTURELAND</small>
+                    <h3>Coming soon: us</h3>
+                    <p>Future plans, ridiculous adventures and a lifetime supply of inside jokes.</p>
+                </button>
+                <button class="world-card" data-open="race"><span class="emoji">🏁</span><small>WORLD 06 · MUSTANG
+                        GP</small>
+                    <h3>Midnight love rally</h3>
+                    <p>A proper mini-game. Dodge the drama, collect hearts, beat the clock.</p>
+                </button>
+            </div>
+        </section>
+        <section class="adventure" id="memories"><button class="btn back" data-home>← Back to universe</button>
+            <div class="section-label">WORLD 01 · TIME MACHINE</div>
+            <h2 class="section-title">Tiny moments,<br><em>giant feelings.</em></h2>
+            <p class="section-lead">Click a card for a
+                little message.</p>
+            <div class="memory-row">
+                <article class="memory"
+                    onclick="pop('The beginning','The day our story started. Little did I know you would become my favourite notification. 💗')">
+                <img class= "memory-image" src="assets/IMG-20240916-WA0115.jpg" alt="">    
+                <div>
+                        <h3>The beginning ✨</h3>
+                        <p>That first chapter...</p>
+                    </div>
+                </article>
+                <article class="memory"
+                    onclick="pop('Our chaos','Proof that we are 50% romance and 50% making absolutely no sense together. 😂')">
+                    <img class="memory-image" src="assets/img1.jpeg" alt="Our funny moments">
+                    <div>
+                        <h3>Our chaos 😂</h3>
+                        <p>Certified troublemakers.</p>
+                    </div>
+                </article>
+                <article class="memory"
+                    onclick="pop('My favourite place','Plot twist: it was never a place. It was you. Cheesy? Yes. True? Also yes.')">
+                    <img class="memory-image" src="assets/img3.jpeg" alt="My safe place">
+                    <div>
+                        <h3>My safe place ♥</h3>
+                        <p>My favourite kind of home.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+        <section class="adventure" id="quiz"><button class="btn back" data-home>← Back to universe</button>
+            <div class="section-label">WORLD 02 · EXTREMELY UNOFFICIAL EXAM</div>
+            <h2 class="section-title">Boyfriend certification.<br><em>Don't embarrass us.</em></h2>
+            <div class="quizbox">
+                <div class="mono" id="qcount">QUESTION 1 / 4</div>
+                <h2 id="question" style="font-size:clamp(1.5rem,4vw,2.5rem)">What is my favourite thing about you?</h2>
+                <div class="answers" id="answers"></div>
+                <div class="feedback" id="feedback">Choose wisely, handsome.</div><button class="btn" id="nextQ"
+                    style="display:none">Next question →</button>
+            </div>
+        </section>
+        <section class="adventure" id="missions"><button class="btn back" data-home>← Back to universe</button>
+            <div class="section-label">WORLD 03 · CLASSIFIED LOVE OPERATIONS</div>
+            <h2 class="section-title">Mission: be<br><em>unreasonably cute.</em></h2>
+            <div class="missions">
+                <article class="mission">
+                    <div style="font-size:35px">💌</div>
+                    <h3>Operation: Compliment</h3>
+                    <p>Send your co-pilot one compliment. No copy-paste. Use your remaining two brain cells.</p><button
+                        class="btn" onclick="complete(this,'Mission accomplished. Girlfriend happiness +100.')">Complete
+                        mission</button>
+                </article>
+                <article class="mission">
+                    <div style="font-size:35px">📞</div>
+                    <h3>Operation: Voice note</h3>
+                    <p>Send a voice note saying something sweet. Bonus points for a terrible song.</p><button
+                        class="btn"
+                        onclick="complete(this,'Voice note received in the imaginary control room. 💗')">Complete
+                        mission</button>
+                </article>
+                <article class="mission">
+                    <div style="font-size:35px">🤗</div>
+                    <h3>Operation: Hug attack</h3>
+                    <p>Next time you meet, deliver one long hug. Minimum duration: until she complains.</p><button
+                        class="btn" onclick="complete(this,'Hug mission scheduled. Do not be late, soldier.')">Complete
+                        mission</button>
+                </article>
+            </div>
+        </section>
+        <section class="adventure" id="timeline"><button class="btn back" data-home>← Back to universe</button>
+            <div class="section-label">WORLD 04 · OUR CONSTELLATION</div>
+            <h2 class="section-title">A galaxy made<br><em>of little us moments.</em></h2>
+            <div class="timeline">
+                <div class="moment">
+                    <h3>🌟 Our first meet</h3>
+                    <p>Remember the day when we came for entrance, i can't believe we'll be ending up like this.
+                        Hope we will be like this till the end.Hehehhehheheheh!!!
+                    </p>
+                </div>
+                <div class="moment">
+                    <h3>💫 The inside jokes</h3>
+                    <p>I think there will be lot of jokes we are having around. Try to remember any of them and tell me.
+                        Wanna know how well you are in remembering things.
+                    </p>
+                </div>
+                <div class="moment">
+                    <h3>🌙 The ordinary days</h3>
+                    <p>Days were we used to spend doing nothing. Even that felt more precious and remembering that 
+                        made me feel Wowww! we have spent some quality time together even though we did nothing, ate and
+                        slept in class.
+                    </p>
+                </div>
+                <div class="moment">
+                    <h3>🚀 Everything still ahead</h3>
+                    <p>Our story is very much under construction. Best part? We get to build it together.</p>
+                </div>
+            </div>
+        </section>
+        <section class="adventure" id="future"><button class="btn back" data-home>← Back to universe</button>
+            <div class="section-label">WORLD 05 · FUTURELAND</div>
+            <h2 class="section-title">Our future has<br><em>excellent plans.</em></h2>
+            <p class="section-lead">Tick these off one by one. This is a legally non-binding contract to have fun
+                together.</p>
+            <div class="bucket"><label><input type="checkbox"> A midnight drive in a vintage
+                    Mustang</label><label><input type="checkbox"> Watch the sunrise together</label><label><input
+                        type="checkbox"> Get lost somewhere new</label><label><input type="checkbox"> Have an air bnb
+                    date</label><label><input type="checkbox"> Steal a cat</label><label><input
+                        type="checkbox"> Build a home full of laughter</label></div>
+        </section>
+        <section class="adventure" id="race"><button class="btn back" data-home>← Back to universe</button>
+            <div class="section-label">WORLD 06 · MIDNIGHT MUSTANG GRAND PRIX</div>
+            <h2 class="section-title">Drive like a legend.<br><em>Collect like a simp.</em></h2>
+            <p class="section-lead">Use ← → or A / D to steer. On mobile, tap the left and right controls. Collect pink
+                hearts, dodge the heartbreak potholes. 35 seconds. Make it count.</p>
+            <div class="race-shell"><canvas id="raceCanvas" width="900" height="520"></canvas>
+                <div class="race-ui">
+                    <p id="raceInfo">HEARTS: 0 · TIME: 35</p>
+                    <div><button class="btn" id="left">←</button> <button class="btn" id="right">→</button> <button
+                            class="btn hot" id="startRace">Start engine 🏁</button></div>
+                </div>
+                <p id="raceMsg" class="pink">Your Mustang is waiting. Don't make it emotionally unavailable.</p>
+            </div>
+        </section>
+        <section class="endcap screen" id="end">
+            <div class="section-label">SECRET ENDING UNLOCKED · ONLY FOR YOU</div>
+            <div class="serif">Plot twist:<br><span class="pink">I choose you.</span></div>
+            <p class="section-lead" style="margin:25px auto">In every universe. In every version of this story. Even
+                when you're annoying. Especially then, sometimes. ♥</p><button class="btn hot" id="surprise">Open your
+                final surprise ♥</button>
+            <div class="love-note" id="note" hidden>To my favourite human,<br><br>You're my favourite adventure, my best
+                plot twist, my personal comedian (even when the jokes are questionable), and the person I want beside me
+                for all the miles ahead. I hope we never run out of things to laugh about, places to go, or reasons to
+                choose each other.<br><br>Now stop smiling at the screen and come collect your real-life hug. I love
+                you. ♥<br><br><span class="pink">— Your forever co-pilot</span></div>
+        </section>
+        <div class="footer">MADE IN A UNIVERSE WHERE YOU ARE THE FAVOURITE PERSON · ♥</div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script>
+        const $ = s => document.querySelector(s); const toast = t => {const e = $('#toast'); e.textContent = t; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 2400)};
+        $('#enter').onclick = () => {$('#intro').style.display = 'none'; $('#world').style.display = 'block'; document.body.style.overflowX = 'hidden'; window.scrollTo(0, 0); burst(35)};
+        document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {document.querySelectorAll('.adventure').forEach(s => s.classList.remove('active')); $('#' + b.dataset.open).classList.add('active'); $('#' + b.dataset.open).scrollIntoView({behavior: 'smooth'}); burst(12)});
+        document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => {b.closest('.adventure').classList.remove('active'); $('#map').scrollIntoView({behavior: 'smooth'})});
+        function burst(n) {for (let i = 0; i < n; i++) {let h = document.createElement('div'); h.className = 'heart-float'; h.textContent = ['♥', '✦', '💗', '✨'][Math.floor(Math.random() * 4)]; h.style.left = Math.random() * 100 + 'vw'; h.style.top = (35 + Math.random() * 55) + 'vh'; h.style.fontSize = (12 + Math.random() * 25) + 'px'; h.style.color = ['#ff79b5', '#c1a0ff', '#ffe0ef'][i % 3]; document.body.append(h); setTimeout(() => h.remove(), 1300)} }
+        function pop(t, m) {toast(t + ' — ' + m)} function complete(b, msg) {b.textContent = '✓ Completed'; b.disabled = true; b.style.opacity = .55; toast(msg); burst(8)}
+        const questions = [['What is my favourite kind of date?', ['Fancy dinner', 'A simple day with you', 'Shopping for 9 hours', 'Fighting over food'], 1], ['What is your girlfriend’s superpower?', ['Being dramatic', 'Stealing your hoodie', 'Knowing when you are hungry', 'All of the above'], 3], ['What happens when I say “I’m fine”?', ['Everything is fine', 'You should investigate carefully', 'Go to sleep', 'Buy a Mustang'], 1], ['What is the correct answer to every question?', ['I love you', 'You are right', 'Can I get a hug?', 'All of the above'], 3]]; let qi = 0; function drawQ() {let q = questions[qi]; $('#qcount').textContent = `QUESTION ${qi + 1} / ${questions.length}`; $('#question').textContent = q[0]; $('#answers').innerHTML = ''; q[1].forEach((a, i) => {let b = document.createElement('button'); b.className = 'answer'; b.textContent = a; b.onclick = () => {document.querySelectorAll('.answer').forEach(x => x.disabled = true); $('#feedback').textContent = i === q[2] ? 'Correct! Look at you, being boyfriend material. 💗' : 'Incorrect. Your girlfriend is typing… 👀'; b.style.borderColor = i === q[2] ? '#ff80b8' : '#a88bff'; $('#nextQ').style.display = 'inline-flex'; $('#nextQ').textContent = qi === questions.length - 1 ? 'See my verdict ♥' : 'Next question →'}; $('#answers').append(b)}); $('#feedback').textContent = 'Choose wisely, handsome.'; $('#nextQ').style.display = 'none'} $('#nextQ').onclick = () => {qi = (qi + 1) % questions.length; drawQ(); if (qi === 0) toast('Exam restarted. You clearly need more practice 😂')}; drawQ();
+        $('#surprise').onclick = () => {$('#note').hidden = false; $('#note').scrollIntoView({behavior: 'smooth', block: 'center'}); burst(70); $('#surprise').textContent = 'Surprise delivered. One million kisses ♥'};
+        // Canvas driving game
+        const c = $('#raceCanvas'), ctx = c.getContext('2d'); let running = false, player = 1, hearts = 0, time = 35, items = [], last = 0, raf = 0, keys = {}, elapsed = 0; const lanes = [.28, .5, .72]; function drawRoad() {ctx.fillStyle = '#171321'; ctx.fillRect(0, 0, 900, 520); let g = ctx.createLinearGradient(0, 0, 0, 520); g.addColorStop(0, '#30213b'); g.addColorStop(1, '#0b0a12'); ctx.fillStyle = g; ctx.fillRect(110, 0, 680, 520); ctx.strokeStyle = '#d6a2d9'; ctx.globalAlpha = .45; ctx.setLineDash([28, 25]); ctx.lineWidth = 4; ctx.lineDashOffset = -(elapsed * 7) % 53; ctx.beginPath(); ctx.moveTo(336, 0); ctx.lineTo(336, 520); ctx.moveTo(563, 0); ctx.lineTo(563, 520); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.fillStyle = '#ff7eb7'; ctx.fillRect(96, 0, 8, 520); ctx.fillRect(796, 0, 8, 520); for (let i = 0; i < 20; i++) {ctx.fillStyle = i % 2 ? '#ff78b5' : '#a78cff'; ctx.fillRect(25 + i * 45, 20, 12, 3)} } function drawCar(x, y) {ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#ff70ad'; ctx.shadowColor = '#ff70ad'; ctx.shadowBlur = 20; ctx.beginPath(); ctx.roundRect(-37, -54, 74, 108, 18); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = '#25172f'; ctx.beginPath(); ctx.roundRect(-25, -31, 50, 31, 9); ctx.fill(); ctx.fillStyle = '#fff2f7'; ctx.fillRect(-28, 37, 15, 6); ctx.fillRect(13, 37, 15, 6); ctx.restore()} function frame(ts) {if (!running) return; let dt = Math.min((ts - last) / 1000, .04); last = ts; elapsed += dt; time -= dt; if (time <= 0) {time = 0; running = false; $('#raceMsg').textContent = `FINISH! You collected ${hearts} hearts. Your co-pilot is ridiculously proud. 💗`; $('#startRace').textContent = 'Race again'; cancelAnimationFrame(raf)} if (keys.ArrowLeft || keys.a) player = Math.max(0, player - 3 * dt); if (keys.ArrowRight || keys.d) player = Math.min(2, player + 3 * dt); if (Math.random() < dt * 1.5) items.push({lane: Math.floor(Math.random() * 3), y: -30, type: Math.random() < .68 ? '♥' : '💔'}); drawRoad(); items.forEach(o => {o.y += 230 * dt; ctx.font = '34px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(o.type, 110 + o.lane * 227, o.y); if (!o.hit && o.y > 405 && o.y < 485 && Math.round(player) === o.lane) {o.hit = true; if (o.type === '♥') {hearts++;} else {hearts = Math.max(0, hearts - 2); toast('Ouch. Emotional pothole. 💔')} } }); items = items.filter(o => o.y < 550); drawCar(110 + player * 227, 445); $('#raceInfo').textContent = `HEARTS: ${hearts} · TIME: ${Math.ceil(time)}`; raf = requestAnimationFrame(frame)} function start() {cancelAnimationFrame(raf); running = true; player = 1; hearts = 0; time = 35; items = []; elapsed = 0; last = performance.now(); $('#raceMsg').textContent = 'GO GO GO! Collect love. Avoid heartbreak.'; $('#startRace').textContent = 'Restart race'; raf = requestAnimationFrame(frame)} $('#startRace').onclick = start; window.addEventListener('keydown', e => {keys[e.key] = true; if (['ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault()}); window.addEventListener('keyup', e => keys[e.key] = false); $('#left').onpointerdown = () => keys.ArrowLeft = true; $('#left').onpointerup = $('#left').onpointerleave = () => keys.ArrowLeft = false; $('#right').onpointerdown = () => keys.ArrowRight = true; $('#right').onpointerup = $('#right').onpointerleave = () => keys.ArrowRight = false; drawRoad(); drawCar(450, 445);
+        // optional gentle ambient sound generated locally
+        let audio = null, osc = null; $('#sound').onclick = () => {try {if (!audio) {audio = new (window.AudioContext || window.webkitAudioContext)(); osc = audio.createOscillator(); let gain = audio.createGain(); osc.type = 'sine'; osc.frequency.value = 174; gain.gain.value = .018; osc.connect(gain); gain.connect(audio.destination); osc.start(); $('#sound').textContent = '♫ ON'} else if (audio.state === 'running') {audio.suspend(); $('#sound').textContent = '♫'} else {audio.resume(); $('#sound').textContent = '♫ ON'} } catch (e) {toast('Sound is not available in this browser.')} };
+        // little cursor hearts
+        let lastHeart = 0; document.addEventListener('pointerdown', e => {if (Date.now() - lastHeart < 180) return; lastHeart = Date.now(); let h = document.createElement('span'); h.className = 'heart-float'; h.textContent = '♥'; h.style.left = e.clientX + 'px'; h.style.top = e.clientY + 'px'; h.style.color = '#ff80b8'; document.body.append(h); setTimeout(() => h.remove(), 1200)});
+    </script>
+</body>
+
+</html>
